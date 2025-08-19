@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Objetivo por Base — Azul Cargo</title>
+  <meta name="description" content="Consulte o objetivo (meta de vendas) por base da Azul Cargo." />
+  <style>
+    :root{
+      --bg:#0b0f17; --card:#121826; --muted:#94a3b8; --text:#e6edf7; --accent:#38bdf8; --accent-2:#22c55e; --danger:#ef4444;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Cantarell,Noto Sans,sans-serif;background:linear-gradient(180deg,#0a0e16,#0f172a);color:var(--text);min-height:100dvh}
+    .wrap{max-width:920px;margin:0 auto;padding:32px 20px}
+    header{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+    h1{font-size:clamp(20px,4vw,28px);margin:0;letter-spacing:.3px}
+    .card{background:var(--card);border:1px solid rgba(148,163,184,.15);border-radius:16px;padding:18px}
+    .grid{display:grid;grid-template-columns:1fr;gap:14px}
+    @media(min-width:720px){.grid{grid-template-columns:2fr 1fr}}
+    label{font-size:12px;color:var(--muted);display:block;margin:0 0 6px}
+    input,select,button{width:100%;padding:12px 14px;border-radius:12px;border:1px solid rgba(148,163,184,.2);background:#0b1220;color:var(--text);outline:none}
+    input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(56,189,248,.15)}
+    button{cursor:pointer;border:none;background:linear-gradient(135deg,var(--accent),#60a5fa);font-weight:600}
+    button.secondary{background:#0b1220;border:1px solid rgba(148,163,184,.2);font-weight:500}
+    .row{display:grid;grid-template-columns:1fr;gap:10px}
+    @media(min-width:520px){.row{grid-template-columns:1.2fr .8fr .8fr}}
+    .pill{display:inline-flex;gap:8px;align-items:center;font-size:12px;padding:8px 10px;background:#0b1220;border:1px solid rgba(148,163,184,.15);border-radius:999px;color:var(--muted)}
+    .result{display:flex;flex-direction:column;gap:10px}
+    .value{font-size:clamp(24px,4.8vw,40px);font-weight:800;letter-spacing:.2px}
+    .ok{color:var(--accent-2)}
+    .warn{color:var(--danger)}
+    .muted{color:var(--muted)}
+    .table{width:100%;border-collapse:collapse;border-spacing:0}
+    .table th,.table td{padding:10px 12px;border-bottom:1px solid rgba(148,163,184,.12);text-align:left}
+    .table th{font-size:12px;color:var(--muted);font-weight:600}
+    .table td{font-size:14px}
+    .foot{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:14px}
+    .kbd{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; font-size:12px;background:#0b1220;border:1px solid rgba(148,163,184,.2);padding:2px 6px;border-radius:6px;color:var(--muted)}
+    .hint{font-size:12px;color:var(--muted)}
+    .badgelike{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border:1px solid rgba(148,163,184,.15);border-radius:999px;background:#0b1220;font-size:12px;color:var(--muted)}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>Consulta de Objetivo por Base</h1>
+      <span class="badgelike" id="dataStatus">Carregando dados…</span>
+    </header>
+
+    <div class="card" style="margin-top:16px">
+      <div class="grid">
+        <div>
+          <div class="row">
+            <div>
+              <label for="baseInput">Digite a sigla da base (ex.: VCP, SSA, REC)</label>
+              <input id="baseInput" placeholder="Sua base…" autocomplete="off" />
+            </div>
+            <div>
+              <label for="baseSelect">… ou selecione</label>
+              <select id="baseSelect"><option value="">Carregando…</option></select>
+            </div>
+            <div>
+              <label>&nbsp;</label>
+              <button id="btnBuscar">Buscar objetivo</button>
+            </div>
+          </div>
+          <div class="result" style="margin-top:14px">
+            <div class="muted">Resultado</div>
+            <div id="resultado" class="value">—</div>
+            <div class="hint" id="periodoHint" style="display:none"></div>
+            <div class="foot">
+              <button class="secondary" id="btnCopiarLink">Copiar link desta base</button>
+              <span class="hint">Dica: pressione <span class="kbd">Enter</span> para buscar</span>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="pill" title="Arquivo CSV local chamado data.csv">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6z" stroke="currentColor" stroke-width="1.5"/><path d="M14 2v6h6" stroke="currentColor" stroke-width="1.5"/></svg>
+            Fonte de dados: <strong style="margin-left:4px">data.csv</strong>
+          </div>
+          <table class="table" id="previewTable" style="margin-top:10px">
+            <thead><tr><th>Base</th><th>Objetivo (R$)</th></tr></thead>
+            <tbody><tr><td colspan="2" class="muted">Prévia das 10 primeiras linhas…</td></tr></tbody>
+          </table>
+          <div class="hint" style="margin-top:8px">
+            Como usar: inclua um arquivo <strong>data.csv</strong> na raiz do repositório com as colunas <em>Base</em> e <em>Objetivo</em>.<br>
+            Exemplo:
+            <pre class="kbd">Base,Objetivo\nVCP,300000\nSSA,180000\nREC,120000</pre>
+            Os valores devem ser numéricos (sem ponto ou vírgula). A página formata automaticamente em R$.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <p class="hint" style="margin-top:14px">Dica: você pode compartilhar um link direto para a base, ex.: <code class="kbd">?base=VCP</code></p>
+
+    <!-- Fallback embutido (opcional): substituído automaticamente se data.csv existir) -->
+    <script id="embedded-data" type="application/json">{
+      "periodo": "(defina no data.csv se quiser)",
+      "items": [
+        {"Base":"VCP","Objetivo":300000},
+        {"Base":"SSA","Objetivo":180000},
+        {"Base":"REC","Objetivo":120000}
+      ]
+    }</script>
+
+    <script>
+      // Utilidades
+      const fmtBRL = (n) => new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0}).format(n);
+      const byId = (id) => document.getElementById(id);
+
+      const state = { data: [], periodo:null };
+
+      async function loadData(){
+        const status = byId('dataStatus');
+        try{
+          const res = await fetch('data.csv', {cache:'no-store'});
+          if(!res.ok) throw new Error('Sem data.csv, usando fallback embutido');
+          const text = await res.text();
+          const parsed = parseCSV(text);
+          if(!parsed.length) throw new Error('CSV vazio');
+          state.data = parsed.map(r=>({ Base:String(r.Base||'').trim().toUpperCase(), Objetivo: Number((r.Objetivo||'').toString().replace(/[^0-9.-]/g,'')) }))
+                             .filter(r=>r.Base && Number.isFinite(r.Objetivo));
+          status.textContent = `Dados carregados de data.csv (${state.data.length} linhas)`;
+        }catch(err){
+          // Fallback: embedded JSON
+          const emb = document.getElementById('embedded-data');
+          try{
+            const json = JSON.parse(emb.textContent);
+            state.data = (json.items||[]).map(r=>({ Base:String(r.Base||'').trim().toUpperCase(), Objetivo:Number(r.Objetivo) }))
+                                        .filter(r=>r.Base && Number.isFinite(r.Objetivo));
+            state.periodo = json.periodo || null;
+            status.textContent = `Usando dados embutidos (${state.data.length} linhas)`;
+          }catch(e){
+            status.textContent = 'Erro ao carregar dados';
+          }
+        }
+        hydrateUI();
+      }
+
+      function parseCSV(text){
+        // CSV simples (duas colunas: Base,Objetivo). Suporta cabeçalho. Não trata vírgula em campos.
+        const rows = text.split(/\r?\n/).filter(Boolean);
+        if(!rows.length) return [];
+        const header = rows[0].split(',').map(h=>h.trim());
+        const idxBase = header.findIndex(h=>/^(base)$/i.test(h));
+        const idxObj  = header.findIndex(h=>/^(objetivo|meta)$/i.test(h));
+        if(idxBase<0 || idxObj<0) return [];
+        return rows.slice(1).map(line=>{
+          const cols = line.split(',');
+          return { Base: cols[idxBase], Objetivo: cols[idxObj] };
+        });
+      }
+
+      function hydrateUI(){
+        const sel = byId('baseSelect');
+        sel.innerHTML = '<option value="">Selecione…</option>' + state.data
+          .map(r=>r.Base)
+          .filter((v,i,arr)=>arr.indexOf(v)===i)
+          .sort()
+          .map(b=>`<option value="${b}">${b}</option>`)
+          .join('');
+
+        // Prévia da tabela (top 10)
+        const tbody = byId('previewTable').querySelector('tbody');
+        tbody.innerHTML = state.data.slice(0,10).map(r=>`<tr><td>${r.Base}</td><td>${fmtBRL(r.Objetivo)}</td></tr>`).join('') || '<tr><td colspan="2" class="muted">Sem dados</td></tr>';
+
+        // Query param ?base=
+        const urlBase = new URLSearchParams(location.search).get('base');
+        if(urlBase){
+          byId('baseInput').value = urlBase.toUpperCase();
+          findAndShow();
+        }
+      }
+
+      function findAndShow(){
+        const input = byId('baseInput');
+        const sel = byId('baseSelect');
+        const base = (input.value || sel.value || '').trim().toUpperCase();
+        const out = byId('resultado');
+        const hint = byId('periodoHint');
+        hint.style.display = 'none';
+        if(!base){ out.textContent = 'Informe ou selecione uma base'; return; }
+        const r = state.data.find(x=>x.Base===base);
+        if(!r){
+          out.innerHTML = `<span class="warn">Base ${base} não encontrada</span>`;
+          return;
+        }
+        out.innerHTML = `Base <strong>${base}</strong>: ${fmtBRL(r.Objetivo)}`;
+        if(state.periodo){ hint.textContent = `Período: ${state.periodo}`; hint.style.display='block'; }
+      }
+
+      function copyLink(){
+        const base = (byId('baseInput').value || byId('baseSelect').value || '').trim().toUpperCase();
+        if(!base){ alert('Informe uma base primeiro.'); return; }
+        const url = new URL(location.href);
+        url.searchParams.set('base', base);
+        navigator.clipboard.writeText(url.toString()).then(()=>{
+          const btn = byId('btnCopiarLink');
+          const old = btn.textContent; btn.textContent = 'Link copiado!';
+          setTimeout(()=>btn.textContent=old,1200);
+        });
+      }
+
+      // Eventos
+      byId('btnBuscar').addEventListener('click', findAndShow);
+      byId('btnCopiarLink').addEventListener('click', copyLink);
+      byId('baseSelect').addEventListener('change', e=>{ byId('baseInput').value = e.target.value; findAndShow(); });
+      byId('baseInput').addEventListener('keydown', e=>{ if(e.key==='Enter'){ findAndShow(); }});
+
+      // Go
+      loadData();
+    </script>
+  </div>
+</body>
+</html>
